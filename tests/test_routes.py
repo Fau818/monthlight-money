@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from html import unescape
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import main, reports, sync
@@ -1314,3 +1315,14 @@ def test_recurring_charges_add_up_their_year_and_rules_have_their_links(client, 
     assert 'href="/rules"' in client.get("/settings").text
     assert client.post("/categories/defaults", follow_redirects=False).headers["location"] == "/rules"
     conn.close()
+
+
+@pytest.mark.parametrize("today, end", [
+    (date(2027, 1, 1), "2026-01-02"), (date(2026, 10, 14), "2025-10-15"), (date(2026, 12, 31), "2026-01-01"),
+    (date(2028, 2, 29), "2027-03-01"),
+])
+def test_the_year_so_far_is_compared_through_the_same_day(conn, today, end):
+    filters = main.report_filters([("period", "this-year")])
+    [earlier] = main.earlier_spans(main.report_span(conn, filters, today), filters, today)
+    assert (earlier["start"], earlier["end"]) == (f"{today.year - 1}-01-01", end)
+    assert earlier["label"] == f"the same days of {today.year - 1}"

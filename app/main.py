@@ -509,9 +509,10 @@ def shift_days(day: str, months: int = 0, days: int = 0) -> str:
     return (moved + timedelta(days=days)).isoformat()
 
 
-def earlier_spans(span: dict, filters: dict) -> list[dict]:
+def earlier_spans(span: dict, filters: dict, today: date) -> list[dict]:
     """Returns the spans a report compares itself with, as {"start", "end", "label"}: the one just before it, as long,
-    and the same days a year earlier; only the latter for the year so far, and only one when they're the same."""
+    and the same days a year earlier; only the latter for the year so far, through today's day, and only one when they're
+    the same."""
     count = len(span["months"])
     if span["whole"]:
         before = {"start": shift_days(span["start"], -count), "end": span["start"],
@@ -523,7 +524,9 @@ def earlier_spans(span: dict, filters: dict) -> list[dict]:
     if span["whole"] and count == 1:
         year["label"] = month_label(year["start"][:7])
     if filters["period"] == "this-year":
-        return [{**year, "label": f"the same months of {year['start'][:4]}"}]
+        # NOTE: this month has only its days so far in it, so a year earlier stops at the same day
+        year["end"] = min(year["end"], shift_days(shift_days(today.isoformat(), -12), days=1))
+        return [{**year, "label": f"the same days of {year['start'][:4]}"}]
     return [before] if (before["start"], before["end"]) == (year["start"], year["end"]) else [before, year]
 
 
@@ -2619,7 +2622,7 @@ def report_view(conn, filters: dict, today: date) -> dict:
     series_looks(conn, group, series, rows)
     # NOTE: a span that starts before the history does has less in it, so comparing with it would mislead
     first = conn.execute("SELECT min(date) FROM transactions").fetchone()[0] or span["start"]
-    earlier = [e for e in earlier_spans(span, filters) if e["start"] >= (first[:7] + "-01" if span["whole"] else first)]
+    earlier = [e for e in earlier_spans(span, filters, today) if e["start"] >= (first[:7] + "-01" if span["whole"] else first)]
     pairs = report_pairs(filters)
 
     def link(path: str = "/reports", **changes) -> str:
