@@ -66,8 +66,22 @@ function swapIn(page, url) {
 async function fetchPage(url, options) {
   const response = await fetch(url, options);
   const page = new DOMParser().parseFromString(await response.text(), "text/html");
-  if (!page.querySelector("main")) throw new Error(`Unexpected answer (${response.status})`);
+  if (!page.querySelector("main")) {
+    throw Object.assign(new Error(`Unexpected answer (${response.status})`), { refused: response.status >= 400 && response.status < 500 });
+  }
   return { page, url: response.url };
+}
+
+// After a change that failed, shows what the server has, and says so once the page is back (showUnsaved): a refused
+// change wasn't saved; one that got no answer, or a broken one, may have been.
+function reloadUnsaved(error) {
+  const message = error.refused ? "That change wasn't saved. Try it again." : "That change may not have been saved. Check it here.";
+  try {
+    sessionStorage.setItem("unsaved", message);
+  } catch {
+    // without storage the page only reloads
+  }
+  window.location.reload();
 }
 
 // Transactions open in a pane instead of on their own page, so the list stays where it was: beside the list on a wide
@@ -248,7 +262,7 @@ document.addEventListener("submit", async (event) => {
       startToast();
     }
   } catch (error) {
-    window.location.reload();  // the change may or may not have been saved; show what the server has
+    reloadUnsaved(error);
   }
 });
 
@@ -273,7 +287,7 @@ document.addEventListener("submit", async (event) => {
     const control = again && again.querySelector(`[name="${CSS.escape(focusName)}"]`);
     if (control) control.focus({ preventScroll: true });
   } catch (error) {
-    window.location.reload();  // the change may or may not have been saved; show what the server has
+    reloadUnsaved(error);
   }
 });
 
@@ -362,6 +376,32 @@ function startToast() {
   toast.dataset.timer = setTimeout(close, toast.hasAttribute("data-sticky") ? 20000 : 5000);
   toast.querySelector("[data-toast-close]").addEventListener("click", close);
 }
+
+// Shows the message reloadUnsaved left, in place of any other.
+function showUnsaved() {
+  let message = null;
+  try {
+    message = sessionStorage.getItem("unsaved");
+    sessionStorage.removeItem("unsaved");
+  } catch {
+    // no storage, no message
+  }
+  if (!message) return;
+  document.querySelector("[data-toast]")?.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "alert");
+  toast.dataset.toast = toast.dataset.sticky = "";
+  const text = document.createElement("span");
+  text.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.dataset.toastClose = "";
+  close.textContent = "Dismiss";
+  toast.append(text, close);
+  document.querySelector("main").append(toast);
+}
+showUnsaved();
 startToast();
 watchOlder();
 
@@ -797,7 +837,7 @@ async function markReviewed(row) {
     const { page, url } = await fetchPage("/transactions/review", { method: "POST", body });
     swapIn(page, url);
   } catch (error) {
-    window.location.reload();
+    reloadUnsaved(error);
   }
 }
 
