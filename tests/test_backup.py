@@ -28,17 +28,19 @@ def test_daily_backup_makes_one_complete_copy_a_day(tmp_path):
     live.close()
 
 
-def test_daily_backup_keeps_only_the_newest_copies(tmp_path):
+def test_daily_backup_keeps_the_newest_copies_and_each_months_first(tmp_path):
     db_path, backups = tmp_path / "data" / "money.db", tmp_path / "backups"
     make_db(db_path).close()
     backups.mkdir()
     (backups / "notes.txt").write_text("not a backup")
 
-    for day in range(1, 5):
-        backup.make_daily_backup(db_path, backups, date(2026, 10, day), keep=2)
+    # The app wasn't running on December 1, and the year turns meanwhile.
+    for day in ("2026-11-29", "2026-11-30", "2026-12-02", "2026-12-03", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"):
+        backup.make_daily_backup(db_path, backups, date.fromisoformat(day), keep=2)
 
-    assert sorted(p.name for p in backups.iterdir()) == ["money-2026-10-03.db", "money-2026-10-04.db", "notes.txt"]
-    assert backup.backup_summary(backups) == {"latest": "2026-10-04", "count": 2}
+    kept = ["2026-11-29", "2026-12-02", "2027-01-01", "2027-01-02", "2027-01-03"]
+    assert sorted(p.name for p in backups.iterdir()) == [f"money-{day}.db" for day in kept] + ["notes.txt"]
+    assert backup.backup_summary(backups) == {"latest": "2027-01-03", "count": 5}
 
 
 def test_backup_summary_without_backups(tmp_path):

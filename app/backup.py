@@ -6,13 +6,13 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-KEEP = 30  # daily copies to keep
+KEEP = 30  # daily copies to keep, beside the first one of each month
 COPIES = "money-????-??-??.db"
 
 
 def make_daily_backup(db_path: Path, backup_dir: Path, today: date, keep: int = KEEP) -> Path | None:
     """Saves a complete copy of the database as backup_dir/money-YYYY-MM-DD.db unless today's copy exists, then
-    deletes all but the newest `keep` copies. Returns the new copy's path, or None if there was nothing to do."""
+    deletes all but the newest `keep` copies and the first one of each month. Returns the new copy's path, or None if there was nothing to do."""
     target = backup_dir / f"money-{today.isoformat()}.db"
     if target.exists() or not db_path.exists():
         return None
@@ -34,8 +34,11 @@ def make_daily_backup(db_path: Path, backup_dir: Path, today: date, keep: int = 
     shutil.copyfile(scratch, partial)
     os.replace(partial, target)
     scratch.unlink()
-    for old in sorted(backup_dir.glob(COPIES))[:-keep]:
-        old.unlink()
+    copies = sorted(backup_dir.glob(COPIES))
+    monthly = {c.name[:len("money-YYYY-MM")]: c for c in reversed(copies)}  # the first of each month, as later ones go in first
+    for old in copies[:-keep]:
+        if old not in monthly.values():
+            old.unlink()
     return target
 
 

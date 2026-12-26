@@ -74,7 +74,7 @@ The same app on your phone, laid out for its screen, through a private connectio
 ## Yours, and private
 
 - **On your computer:** no cloud service and no account to make. The app listens only on this computer.
-- **Safe:** a copy of your data every day, the last 30 kept, and everything as CSV whenever you want it.
+- **Safe:** a copy of your data every day, the last 30 kept and each month's first, and everything as CSV whenever you want it.
 - **Comfortable:** light or dark as your system has it, or as you pick, on the computer and on your phone.
 
 ## Getting started
@@ -116,7 +116,7 @@ They live in `.env`. After changing one, run `docker compose up -d`.
 
 ## Backups
 
-Every day the app saves a copy of the database in `backups/` and keeps the last 30. **Settings** shows the latest one. To go back to a copy (anything changed after that day is lost):
+Every day the app saves a copy of the database in `backups/`, and keeps the last 30 and the first one of each month. **Settings** shows the latest one. To go back to a copy (anything changed after that day is lost):
 
 ```sh
 docker compose stop
