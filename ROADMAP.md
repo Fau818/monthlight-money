@@ -82,6 +82,13 @@ The rest of the v0.2 plans, in one release.
   beside their lists, as transactions do.
 - **Light or dark** by choice, from the sidebar or Settings.
 
+## v0.2.4: upkeep
+
+- **Packages:** all brought up to date, one of them (certifi) for a security fix.
+- **Backups:** each month's first copy stays, beside the last 30 days'.
+- **Changes that fail:** a change that wasn't saved says so, where the page only went back to how it was.
+- **Reports:** this year so far is compared with last year through the same day, not with whole months.
+
 ## v0.3: investments, and maybe savings goals
 
 - **Investments:** what each investment account holds, from Plaid: its holdings, their value and how it changed.
