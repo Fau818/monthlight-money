@@ -89,6 +89,17 @@ The rest of the v0.2 plans, in one release.
 - **Changes that fail:** a change that wasn't saved says so, where the page only went back to how it was.
 - **Reports:** this year so far is compared with last year through the same day, not with whole months.
 
+## v0.2.5: a sweep through every page
+
+Every page checked at the widths of a computer, a tablet and a phone, and what looked wrong fixed.
+
+- **Lists:** transactions that belong together all light up, with the line between them unbroken. A click anywhere on a
+  row opens it. A long name leaves room for the account, day totals line up with the amounts, and what doesn't fit is
+  left out whole instead of cut to a few letters.
+- **On a phone:** amounts, categories and dates line up at the right, totals come two across, and no button is cut off.
+- **Charts and the calendar:** labels keep off the lines and off each other, and a charge's name can be read on a tablet.
+- **Menus:** the filter panel shows when there's more below, and Delete comes last, in red.
+
 ## v0.3: investments, and maybe savings goals
 
 - **Investments:** what each investment account holds, from Plaid: its holdings, their value and how it changed.
