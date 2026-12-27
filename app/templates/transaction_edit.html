@@ -37,7 +37,7 @@
       <button type="button" class="js-only" data-add-part>{{ icon("plus") }} Add a part</button>
       <button type="submit" class="primary">{{ button }}</button>
     </div>
-    <p class="muted small">Leave one amount empty and that part gets what's left. To remove a part, empty its name and amount.</p>
+    <p class="muted small js-hide">Leave one amount empty and that part gets what's left. To remove a part, empty its name and amount.</p>
   </form>
 {% endmacro %}
 {# A rarer action, picked from the menu at the top (app.js shows it then); without JavaScript, a folded card. #}
@@ -78,7 +78,7 @@
 {% if combine %}{% set _ = menu.append(("combine", "Combine with others into one")) %}{% endif %}
 {% if t.type == "regular" and t.category_id and not parts and not purchase %}{% set _ = menu.append(("rule", "Make a rule for this name")) %}{% endif %}
 {% if parts %}{% set _ = menu.append(("unsplit", "Ungroup" if combined else "Unsplit")) %}{% endif %}
-{% if t.source == "manual" and not t.split_from_id %}{% set _ = menu.append(("delete", "Delete")) %}{% endif %}
+{% set deletable = t.source == "manual" and not t.split_from_id %}
 <div class="sheet" data-transaction="{{ t.id }}">
   <header class="sheet-bar">
     <h2 class="sheet-kind">{{ kind }}</h2>
@@ -100,6 +100,7 @@
             </form>
           {% endif %}
           <a href="/transactions?amount={{ '%.2f'|format(t.amount|abs) }}">Find others with this amount</a>
+          {% if deletable %}<button type="button" class="danger-text" data-show="delete">Delete</button>{% endif %}
         </div>
       </details>
     </div>

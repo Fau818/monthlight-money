@@ -92,11 +92,10 @@
 {% macro transaction_row(t, here, categories, pick=false, with_day=false) %}
   {# A payback shows the category of the purchase it pays back (shown_category_id); see main.find_transactions. #}
   {% set look = transaction_look(looks, t.type, t.shown_category_id, t.excluded) %}
-  {# Rows that belong together share a word of data-link: a purchase and its paybacks, the two sides of a move, the
-     parts of a split (by the transaction they're split from, which isn't listed itself), and transactions linked
-     together, a linked split's parts with them. #}
-  {% set link = [t.reimburses_id or (t.id if t.paid_back) or ([t.id, t.transfer_id]|min if t.transfer_id) or t.split_from_id,
-                 ("l" ~ t.link_id) if t.links else (("l" ~ t.split_link_id) if t.split_links)]|select|join(" ") %}
+  {# Rows that belong together share a word of data-link, one for each tie a row has: a purchase and its paybacks, the
+     two sides of a move, a split and its parts, and transactions linked together, a linked split's parts with them. #}
+  {% set link = [t.reimburses_id, t.id if t.paid_back or t.split_parts, ([t.id, t.transfer_id]|min) if t.transfer_id, t.split_from_id,
+                 ("l" ~ t.link_id) if t.links, ("l" ~ t.split_link_id) if t.split_links]|select|join(" ") %}
   {% set open = "/transactions/" ~ t.id ~ "?back=" ~ here|urlencode %}
   <li class="txn{% if not t.reviewed %} unreviewed{% endif %}{% if t.excluded %} excluded{% endif %}{% if t.reimburses_id %} payback{% endif %}{% if t.type == "transfer" %} transfer{% endif %}{% if t.split_parts %} split{% endif %}{% if t.joined %} joined{% endif %}{% if t.more %} more{% endif %}{% if t.chain_up %} chain-up{% endif %}{% if t.chain_down %} chain-down{% endif %}{% if t.chain_through %} chain-through{% endif %}" id="t{{ t.id }}"{% if link %} data-link="{{ link }}"{% endif %}>
     {#- In the margin before its badge, seen under the pointer or once ticked (style.css). #}
@@ -127,7 +126,7 @@
     </div>
     <div class="txn-cat">
       {% if t.reimburses_id %}
-        {{ pill(look, "Excluded" if t.excluded else (t.category_name or "Uncategorized"), "Left out of spending" if t.excluded else "Uses the category of the purchase it pays back") }}
+        {{ pill(look, "Excluded" if t.excluded else (t.category_name or "Uncategorized"), "Left out of spending" if t.excluded else "Uses the category of the purchase it pays back", "" if t.excluded or t.category_name else "empty") }}
       {% elif t.split_parts %}
         {{ pill(look, "Split", "Its parts count, each in its own category") }}
       {% elif t.type == "regular" %}
@@ -204,7 +203,7 @@
       </svg>
       {% for s in chart.series if s.end %}
         <span class="end-dot role-{{ s.role }}" style="left: {{ s.end.left }}%; top: {{ s.end.top }}%"></span>
-        {% if s.role == "main" and not compact %}<span class="end-label{% if s.end.left < 30 %} right{% endif %}" style="left: {{ s.end.left }}%; top: {{ s.end.top }}%">{{ s.end.label }}</span>{% endif %}
+        {% if s.role == "main" and not compact %}<span class="end-label{% if s.end.left < 30 %} right{% elif s.end.below %} below{% endif %}" style="left: {{ s.end.left }}%; top: {{ s.end.top }}%">{{ s.end.label }}</span>{% endif %}
       {% endfor %}
       <div class="crosshair" hidden></div>
       {% for s in chart.series %}<span class="hover-dot role-{{ s.role }}" hidden></span>{% endfor %}
@@ -288,7 +287,6 @@
       {% elif r.next_date %}<span class="rec-due">{{ r.next_date|short_date }}<span class="muted"> · {{ r.next_date|days_until(today) }}</span></span>{% endif %}
     </div>
     <div class="txn-amount{% if (r.amount or 0) > 0 %} money-in{% endif %}">{{ (r.amount or 0)|amount_html }}</div>
-    <div class="txn-review"></div>
   </li>
 {% endmacro %}
 
@@ -320,6 +318,5 @@
       {% endif %}
     </div>
     <div class="txn-amount">{{ n.spent|money }}{% if whole %}<span class="muted of"> / {{ whole|money }}</span>{% endif %}</div>
-    <div class="txn-review"></div>
   </li>
 {% endmacro %}

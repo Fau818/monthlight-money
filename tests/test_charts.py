@@ -37,9 +37,17 @@ def test_line_chart_geometry():
     [line] = chart["series"]
     assert line["points"] == "0.0,300.0 500.0,150.0"  # a series shorter than the labels stops partway
     assert line["area_path"] == "M0,300.0 L0.0,300.0 L500.0,150.0 L500.0,300.0 Z"
-    assert line["end"] == {"left": 50.0, "top": 50.0, "value": 50, "label": "$50"}
+    assert line["end"] == {"left": 50.0, "top": 50.0, "value": 50, "label": "$50", "below": False}
     assert chart["markers"][0]["top"] == 0.0
     assert chart["hover"]["labels"] == ["Oct 1", "Oct 2", "Oct 3"]
+
+
+def test_the_last_points_label_keeps_off_the_line():
+    below = lambda values: charts.line_chart([str(i) for i in range(len(values))], [{"name": "Worth", "values": values, "role": "main"}])["series"][0]["end"]["below"]
+    assert below([90 - 2 * i for i in range(30)])  # coming down to its last point, the line is above it
+    assert not below([30 + 2 * i for i in range(30)])
+    assert not below([60 - 2 * i for i in range(30)])  # as low as the axis: there's no room under it
+    assert not below([50])
 
 
 def test_bar_heights():

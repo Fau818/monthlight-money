@@ -112,7 +112,7 @@
         {% elif p.status == "login_required" %}
           {{ p.institution_name or "A bank" }} needs you to log in again. Fix it on <a href="/accounts">Accounts</a>.
         {% elif p.status == "ok" %}
-          {{ p.institution_name or "A bank" }} stops sharing data with this app on {{ p.consent_expires_at[:10] }} unless you approve it again. Use <strong>Log in again</strong> on <a href="/accounts">Accounts</a> before then.
+          {{ p.institution_name or "A bank" }} stops sharing data with this app on {{ p.consent_expires_at[:10]|short_date }} unless you approve it again. Use <strong>Log in again</strong> on <a href="/accounts">Accounts</a> before then.
         {% else %}
           Syncing {{ p.institution_name or "a bank" }} failed: {{ p.error }}
         {% endif %}

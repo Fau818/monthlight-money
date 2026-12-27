@@ -32,8 +32,8 @@
 
 <section class="card">
   <h2>Your data</h2>
-  <p>{{ counts.transactions }} transactions, {{ counts.accounts }} accounts and {{ counts.rules }} rules, all stored on this computer, in <code>data/money.db</code>.</p>
-  <p>Daily backups: {% if backups.latest %}{{ backups.count }} {{ "copy" if backups.count == 1 else "copies" }}, the latest from {{ backups.latest }},{% else %}none yet,{% endif %} in the <code>backups</code> folder. The last 30 are kept, and each month's first.</p>
+  <p>{{ plural(counts.transactions, "transaction") }}, {{ plural(counts.accounts, "account") }} and {{ plural(counts.rules, "rule") }}, all stored on this computer, in <code>data/money.db</code>.</p>
+  <p>Daily backups: {% if backups.latest %}{{ backups.count }} {{ "copy" if backups.count == 1 else "copies" }}, the latest from {{ backups.latest|short_date }},{% else %}none yet,{% endif %} in the <code>backups</code> folder. The last 30 are kept, and each month's first.</p>
   <p><a class="button" href="/export.csv">{{ icon("download") }} Download everything as CSV</a></p>
   <p class="muted small">To restore a backup, follow “Backups” in <code>README.md</code>.</p>
 </section>

@@ -1876,7 +1876,7 @@ def register_routes(app: FastAPI) -> None:
         with conn:
             rule_id = categorize.add_rule(conn, pattern, match, category, type_, rename_to)
             changed = categorize.apply_rule(conn, rule_id) if apply else 0
-        return redirect("/rules#rules", "Rule saved." + (f" Updated {changed} transactions." if apply else ""))
+        return redirect("/rules#rules", "Rule saved." + (f" Updated {plural(changed, 'transaction')}." if apply else ""))
 
     @app.post("/rules/{rule_id}/delete")
     def delete_rule(rule_id: int, conn=Depends(get_db)):
@@ -1966,12 +1966,13 @@ def register_routes(app: FastAPI) -> None:
         if flip:
             parsed.sign = -parsed.sign
         r = copilot_import.import_parsed(conn, parsed)
-        parts = [f"Imported {r.added} transactions"]
+        parts = [f"Imported {plural(r.added, 'transaction')}"]
         if r.duplicates:
             parts.append(f"skipped {r.duplicates} already imported")
         if r.pending_skipped:
             parts.append(f"skipped {r.pending_skipped} pending")
-        parts.append(f"{r.accounts_created} accounts, {r.categories_created} categories, {r.rules_created} rules and {r.recurring_created} recurring charges created")
+        parts.append(f"{plural(r.accounts_created, 'account')}, {plural(r.categories_created, 'category', 'categories')}, {plural(r.rules_created, 'rule')} and "
+                         f"{plural(r.recurring_created, 'recurring charge')} created")
         return redirect("/import", ", ".join(parts) + ".")
 
     # ---- settings and export ----

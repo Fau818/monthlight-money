@@ -137,7 +137,7 @@
   <form id="bulk" method="post" action="/transactions/bulk" class="bulk-bar" data-bulk data-swap>
       <input type="hidden" name="back" value="{{ here }}">
       <div class="bulk-group bulk-summary">
-        <label class="check js-only"><input type="checkbox" data-pick-all> All on this page</label>
+        <label class="check js-only"><input type="checkbox" data-pick-all> <span>All<span class="all-of-them"> on this page</span></span></label>
         <strong data-picked>Tick the transactions to change</strong>
         <button type="button" class="small primary js-only" data-edit-picks>Change them</button>
         <button type="button" class="small js-only" data-clear-picks>Clear</button>

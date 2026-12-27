@@ -78,7 +78,8 @@ def line_chart(labels: list[str], series: list[dict], zero: bool = True, markers
     Each series is {"name", "values", "role"} and may be shorter than `labels` (a month so far). Markers are
     {"label", "value"} levels drawn across the plot, such as a budget. The result has the axis (low, high, ticks
     with their positions), each series with its SVG points, an area under it when it has "area": True, and its
-    last point, the markers with their positions, and the data the hover readout needs."""
+    last point (its label goes "below" it when the line comes from above), the markers with their positions, and the
+    data the hover readout needs."""
     count = len(labels)
     axis = scale([v for s in series for v in s["values"]] + [m["value"] for m in markers], zero=zero)
     low, high = axis["low"], axis["high"]
@@ -93,8 +94,12 @@ def line_chart(labels: list[str], series: list[dict], zero: bool = True, markers
             area = f"M0,{base:.1f} L{points.replace(' ', ' L')} L{x_percent(len(values) - 1, count) * WIDTH / 100:.1f},{base:.1f} Z"
         end = None
         if values:
-            end = {"left": x_percent(len(values) - 1, count), "top": y_percent(values[-1], low, high), "value": values[-1],
-                   "label": compact_money(values[-1], digits)}
+            top = y_percent(values[-1], low, high)
+            # NOTE: with its gap to the point, the label takes about a tenth of the plot across and a fifth of it up or down
+            near = [y_percent(v, low, high) - top for v in values[-max(2, round(count * 0.1)):-1]]
+            above, below = (sum(3 < side * gap < 22 for gap in near) for side in (-1, 1))
+            end = {"left": x_percent(len(values) - 1, count), "top": top, "value": values[-1],
+                   "label": compact_money(values[-1], digits), "below": above > below and top < 80}
         drawn.append({**s, "points": points, "area_path": area, "end": end})
     return {
         "count": count, "low": low, "high": high,

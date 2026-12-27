@@ -7,13 +7,12 @@
 <form method="post" action="/plaid/match/{{ item.item_id }}" class="card stack">
   {% for p in pairs %}
     <label>
-      <strong>{{ p.plaid.name }}</strong>{% if p.plaid.mask %} ••{{ p.plaid.mask }}{% endif %}
-      <span class="muted">({{ p.plaid.subtype or p.plaid.type }})</span>
+      <span><strong>{{ p.plaid.name }}</strong>{% if p.plaid.mask %} ••{{ p.plaid.mask }}{% endif %} <span class="muted">({{ p.plaid.subtype or p.plaid.type }})</span></span>
       <select name="account_{{ p.plaid.account_id }}">
         <option value="">New account</option>
         {% for e in existing %}
           <option value="{{ e.id }}"{% if e.id == p.suggested %} selected{% endif %}>
-            {{ e.name }}{% if e.mask %} ••{{ e.mask }}{% endif %} — {{ e.count }} transactions{% if e.first %}, {{ e.first }} to {{ e.last }}{% endif %}
+            {{ e.name }}{% if e.mask %} ••{{ e.mask }}{% endif %} — {{ plural(e.count, "transaction") }}{% if e.first %}, {{ e.first }} to {{ e.last }}{% endif %}
           </option>
         {% endfor %}
       </select>

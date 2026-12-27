@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from html import unescape
 
@@ -230,3 +231,22 @@ def test_a_linked_split_is_listed_on_its_day_with_its_parts(conn):
     [day] = group_by_day(find_transactions(conn)[0], date(2026, 10, 14))
     assert (day["date"], [t["id"] for t in day["rows"]]) == ("2026-09-06", [order, big, small, plan])  # the split's row, its parts, the plan
     assert [t["id"] for t in day["rows"] if t.get("date", day["date"]) != day["date"]] == [plan]  # only the plan shows its own date
+
+
+def test_each_row_names_every_tie_it_has(client, settings):
+    """The list lights up rows that belong together by following these (app.js, lightLinked)."""
+    conn = sync.connect(settings.db_path)
+    account = conn.execute("INSERT INTO accounts (name, source) VALUES ('Card', 'manual')").lastrowid
+    permit, fee, friend, order, lamp, bulbs, share = (add(conn, account, "2026-10-05", amount, name) for amount, name in (
+        (-75, "Permit"), (-2, "Fee"), (25, "Pat"), (-30, "Order"), (-20, "Lamp"), (-10, "Bulbs"), (5, "Sam")))
+    with conn:
+        links.link(conn, rows(conn, permit, fee))
+        conn.execute("UPDATE transactions SET reimburses_id = ? WHERE id = ?", (permit, friend))
+        conn.execute("UPDATE transactions SET split_from_id = ? WHERE id IN (?, ?)", (order, lamp, bulbs))
+        conn.execute("UPDATE transactions SET reimburses_id = ? WHERE id = ?", (lamp, share))
+    link = rows(conn, permit)[0]["link_id"]
+    conn.close()
+    page = client.get("/transactions?month=2026-10").text
+    ties = {name: set(words.split()) for name, words in re.findall(r'<li class="txn[^>]* id="(\w+)" data-link="([^"]*)"', page)}
+    assert ties == {f"t{permit}": {str(permit), f"l{link}"}, f"t{fee}": {f"l{link}"}, f"t{friend}": {str(permit)}, f"split{order}": {str(order)},
+                    f"t{lamp}": {str(lamp), str(order)}, f"t{bulbs}": {str(order)}, f"t{share}": {str(lamp)}}

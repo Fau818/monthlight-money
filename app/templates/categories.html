@@ -29,8 +29,8 @@
     <fieldset class="field">
       <legend>These budgets are for</legend>
       <div class="segmented">
-        <label><input type="radio" name="apply" value="on" checked><span>{{ month|month_name }} and the months after</span></label>
-        <label><input type="radio" name="apply" value="month"><span>{{ month|month_label }} only</span></label>
+        <label><input type="radio" name="apply" value="on" checked><span>{{ month|month_name }} and after</span></label>
+        <label><input type="radio" name="apply" value="month"><span>{{ month|month_name }} only</span></label>
       </div>
     </fieldset>
     <ul class="budget-edit">
@@ -84,7 +84,7 @@
           <li class="txn{% if c.parent_id %} child{% endif %}">
             {{ badge(transaction_look(looks, "regular", c.id), "small") }}
             <div class="txn-main"><a class="txn-name" href="/categories/{{ c.id }}?month={{ month }}">{{ c.name }}</a></div>
-            <div class="txn-cat"></div><div class="txn-amount muted">$0.00</div><div class="txn-review"></div>
+            <div class="txn-cat"></div><div class="txn-amount muted">$0.00</div>
           </li>
         {% endfor %}
       </ul>

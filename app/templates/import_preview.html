@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
 {% block title %}Preview import{% endblock %}
 {% block content %}
-<p><a class="back" href="/import">‹ Import</a></p>
+<p><a class="back" href="/import">{{ icon("left") }} Import</a></p>
 <div class="page-head"><h1>Preview: {{ file }}</h1></div>
 
 <section class="card">
@@ -18,7 +19,7 @@
 <section class="card">
   <h2>Accounts ({{ s.accounts|length }})</h2>
   <table class="compact">
-    {% for a in s.accounts %}<tr><td>{{ a.name }}{% if a.mask %} ••{{ a.mask }}{% endif %}</td><td class="num">{{ a.count }} transactions</td></tr>{% endfor %}
+    {% for a in s.accounts %}<tr><td>{{ a.name }}{% if a.mask %} ••{{ a.mask }}{% endif %}</td><td class="num">{{ plural(a.count, "transaction") }}</td></tr>{% endfor %}
   </table>
 </section>
 
@@ -31,6 +32,6 @@
 <form method="post" action="/import/copilot" class="card stack">
   <input type="hidden" name="file" value="{{ file }}">
   <label class="check"><input type="checkbox" name="flip" value="1"> The signs look backwards. Flip them.</label>
-  <div><button type="submit" class="primary" data-busy="Importing…">Import {{ s.posted }} transactions</button></div>
+  <div><button type="submit" class="primary" data-busy="Importing…">Import {{ plural(s.posted, "transaction") }}</button></div>
 </form>
 {% endblock %}

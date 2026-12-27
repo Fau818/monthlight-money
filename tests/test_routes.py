@@ -111,7 +111,7 @@ def test_rules_can_give_a_name(client, settings):
     conn.commit()
     assert "Pick what the rule does" in unescape(client.post("/rules", data={"pattern": "corner bakery", "match": "contains"}).text)
     text = unescape(client.post("/rules", data={"pattern": "corner bakery", "match": "contains", "rename_to": " Bakery ", "apply": "1"}).text)
-    assert "Rule saved. Updated 1 transactions." in text and "<td>Bakery</td>" in text
+    assert "Rule saved. Updated 1 transaction." in text and "<td>Bakery</td>" in text
     assert [r[0] for r in conn.execute("SELECT name FROM transactions ORDER BY id")] == ["Bakery", "SQ *CORNER BAKERY"]
     conn.close()
 

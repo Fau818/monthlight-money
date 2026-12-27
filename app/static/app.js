@@ -104,8 +104,10 @@ function showDrawer() {
   drawer.classList.toggle("docked", docked);
   document.body.classList.toggle("pane-open", docked);
   if (!drawer.open) {
+    const unfocused = document.activeElement === document.body;
     if (docked) drawer.show();
     else drawer.showModal();
+    if (unfocused) document.activeElement.blur();  // opened by a click on a row's blank part: no focus ring on its first button
   }
 }
 
@@ -226,7 +228,11 @@ document.addEventListener("click", (event) => {
     closeDrawer();
     return;
   }
-  const link = event.target.closest && event.target.closest("a.txn-name, a.linked, a.mark:not([data-jump]), a[data-pane]");
+  if (!event.target.closest) return;
+  let link = event.target.closest("a.txn-name, a.linked, a.mark:not([data-jump]), a[data-pane]");
+  if (!link && !event.target.closest("a, button, input, select, label, form") && getSelection().isCollapsed) {
+    link = event.target.closest("ul.txns > li.txn")?.querySelector("a.txn-name");  // anywhere else on a row opens it too
+  }
   if (!link) return;
   event.preventDefault();
   openTransaction(link.href).catch(() => window.location.assign(link.href));
@@ -405,17 +411,22 @@ showUnsaved();
 startToast();
 watchOlder();
 
-// Rows that belong together (a purchase and its paybacks, the two sides of a move, linked transactions) light up
-// together: those sharing a word of data-link.
+// Rows that belong together (a purchase and its paybacks, the two sides of a move, a split's parts, linked transactions)
+// light up together, however many ties lie between them: those sharing a word of data-link, those sharing one with
+// these, and so on.
 function lightLinked(row, on) {
-  for (const word of row.dataset.link.split(" ")) {
-    for (const other of document.querySelectorAll(`.txn[data-link~="${CSS.escape(word)}"]`)) {
-      other.classList.toggle("link-hover", on);
-    }
+  const rows = [...document.querySelectorAll(".txn[data-link]")].map((other) => [other, other.dataset.link.split(" ")]);
+  const words = new Set(row.dataset.link.split(" "));
+  const tied = (own) => own.some((word) => words.has(word));
+  for (let known = 0; known !== words.size;) {
+    known = words.size;
+    for (const [, own] of rows) if (tied(own)) own.forEach((word) => words.add(word));
   }
+  for (const [other, own] of rows) other.classList.toggle("link-hover", on && tied(own));
 }
-for (const [type, on] of [["mouseover", true], ["mouseout", false], ["focusin", true], ["focusout", false]]) {
+for (const [type, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
   document.addEventListener(type, (event) => {
+    if (event.pointerType && event.pointerType !== "mouse") return;  // a tap would leave them lit
     const row = event.target.closest && event.target.closest(".txn[data-link]");
     if (!row || (event.relatedTarget && row.contains(event.relatedTarget))) return;
     lightLinked(row, on);

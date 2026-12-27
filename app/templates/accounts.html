@@ -31,9 +31,9 @@
     <div class="txn-main">
       <a class="txn-name" href="/accounts/{{ a.id }}?back={{ here|urlencode }}">{{ a.name }}</a>
       <span class="txn-sub">
+        {%- if a.hidden %}<span class="badge">Hidden</span>{% endif %}{% if a.archived %}<span class="badge">Archived</span>{% endif -%}
         {%- if a.institution or a.mask %}<span>{{ a.institution or "" }}{% if a.mask %} ••{{ a.mask }}{% endif %}</span>{% endif -%}
         <span>{% if a.plaid_account_id %}updated {{ a.balance_updated_at|ago }}{% elif a.kept_by_hand %}what's left after its transactions{% else %}not connected to a bank{% endif %}</span>
-        {%- if a.hidden %}<span class="badge">Hidden</span>{% endif %}{% if a.archived %}<span class="badge">Archived</span>{% endif -%}
       </span>
     </div>
     <div class="txn-cat">
@@ -42,7 +42,6 @@
       {% endif %}
     </div>
     <div class="txn-amount">{{ a.balance|money }}</div>{#- as the bank shows it: what's owed on a card, positive #}
-    <div class="txn-review"></div>
   </li>
 {% endmacro %}
 
@@ -94,7 +93,7 @@
             {% else %}<span class="status bad">● Error</span>{% endif %}
             <div class="muted small">
               Last checked {{ i.last_synced_at|ago }}
-              {% if i.consent_expires_at %} · {% if expiring %}<strong>Bank access expires {{ i.consent_expires_at[:10] }}</strong>{% else %}Bank access expires {{ i.consent_expires_at[:10] }}{% endif %}{% endif %}
+              {% if i.consent_expires_at %} · {% if expiring %}<strong>Bank access expires {{ i.consent_expires_at[:10]|day_label }}</strong>{% else %}Bank access expires {{ i.consent_expires_at[:10]|day_label }}{% endif %}{% endif %}
             </div>
             {% if i.error and i.status != "ok" %}<div class="muted small">{{ i.error }}</div>{% endif %}
           </div>
