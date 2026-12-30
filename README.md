@@ -94,7 +94,7 @@ You need Docker (OrbStack or Docker Desktop on a Mac, Docker Engine on Linux) an
 
 2. **Fill in `.env`:** your Plaid keys, your time zone, and `PLAID_ENV=production` for your real banks (see [Settings](#settings)).
 
-3. **Start it** with `docker compose up -d`, and open http://localhost:8080.
+3. **Start it** with `docker compose up -d`, and open http://localhost:9510.
 
 4. **Coming from [Copilot Money](https://copilot.money)?** Import your history on **Settings → Import from Copilot** before you connect your banks.
 
@@ -142,7 +142,7 @@ With [uv](https://docs.astral.sh/uv/):
 ```sh
 uv run pytest                                                       # the tests, with a fake Plaid client
 uv run --env-file .env.example python scripts/demo_data.py demo     # a database of made-up data, then:
-DATA_DIR=demo BACKUP_DIR=demo/backups IMPORT_DIR=demo/import uv run --env-file .env.example uvicorn app.main:app --port 8081
+DATA_DIR=demo BACKUP_DIR=demo/backups IMPORT_DIR=demo/import uv run --env-file .env.example uvicorn app.main:app --port 9511
 ```
 
 ## License

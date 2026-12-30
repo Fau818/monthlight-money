@@ -7,7 +7,7 @@ services:
     container_name: monthlight
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8080"  # this computer only: the app has no login
+      - "127.0.0.1:9510:8080"  # this computer only: the app has no login
     env_file: .env
     volumes:
       - ./data:/data

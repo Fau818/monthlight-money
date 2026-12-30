@@ -6,7 +6,7 @@ Run these in the project folder.
 
 | | |
 |---|---|
-| Open the app | http://localhost:8080 |
+| Open the app | http://localhost:9510 |
 | Start | `docker compose up -d` |
 | Stop | `docker compose stop` |
 | After changing `.env` | `docker compose up -d` |

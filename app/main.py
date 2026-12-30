@@ -1672,7 +1672,7 @@ def register_routes(app: FastAPI) -> None:
         if is_remote(request, settings):
             # A bank's OAuth login on another device needs an HTTPS redirect URI, which this app doesn't have, and a
             # login that breaks partway could still use up one of the Trial plan's 10 Items.
-            return JSONResponse({"error": "Connect banks and log in again on the computer running the app, at http://localhost:8080."}, 400)
+            return JSONResponse({"error": "Connect banks and log in again on the computer running the app, at http://localhost:9510."}, 400)
         client = sync.make_client(settings)
         if client is None:
             return JSONResponse({"error": "Add your Plaid keys to the .env file and restart the app first."}, 400)

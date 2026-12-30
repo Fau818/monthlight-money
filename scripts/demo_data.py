@@ -11,7 +11,7 @@ Steps:
 Run it with a folder that has no database yet, then point the app at that folder:
 
     uv run --env-file .env.example python scripts/demo_data.py demo
-    DATA_DIR=demo BACKUP_DIR=demo/backups IMPORT_DIR=demo/import uv run --env-file .env.example uvicorn app.main:app --port 8081
+    DATA_DIR=demo BACKUP_DIR=demo/backups IMPORT_DIR=demo/import uv run --env-file .env.example uvicorn app.main:app --port 9511
 """
 
 import json
@@ -174,4 +174,4 @@ if __name__ == "__main__":
     made = build(Path(sys.argv[1] if len(sys.argv) > 1 else "demo"))
     folder = made.parent
     print(f"Made {made}. Start the app on it with:\n  DATA_DIR={folder} BACKUP_DIR={folder}/backups IMPORT_DIR={folder}/import "
-          "uv run --env-file .env.example uvicorn app.main:app --port 8081")
+          "uv run --env-file .env.example uvicorn app.main:app --port 9511")

@@ -370,9 +370,9 @@ def test_adding_a_transaction_keeps_what_was_typed_when_something_is_wrong(clien
 
 def test_other_devices_can_use_the_app_but_not_plaid_link(settings):
     settings = replace(settings, remote_hosts=["*.sgponte"])
-    with TestClient(create_app(settings), base_url="http://mymac.sgponte:8080") as phone:
+    with TestClient(create_app(settings), base_url="http://mymac.sgponte:9510") as phone:
         assert phone.get("/transactions").status_code == 200
-        response = phone.post("/plaid/link-token", json={}, headers={"Origin": "http://mymac.sgponte:8080"})
+        response = phone.post("/plaid/link-token", json={}, headers={"Origin": "http://mymac.sgponte:9510"})
         assert response.status_code == 400 and "on the computer running the app" in response.json()["error"]
     with TestClient(create_app(settings), base_url="http://elsewhere.example") as stranger:
         assert stranger.get("/transactions").status_code == 400
