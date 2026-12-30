@@ -36,9 +36,9 @@ def plaid_txn(tid, amount, day, name, *, merchant=None, pfc=None, confidence="VE
     }
 
 
-def plaid_account(account_id, name, mask, type_="credit", subtype="credit card", current=100.0):
+def plaid_account(account_id, name, mask, type_="credit", subtype="credit card", current=100.0, available=None):
     return {"account_id": account_id, "name": name, "mask": mask, "type": type_, "subtype": subtype,
-            "balances": {"current": current, "available": None, "limit": 5000, "iso_currency_code": "USD"}}
+            "balances": {"current": current, "available": available, "limit": 5000, "iso_currency_code": "USD"}}
 
 
 class FakePlaid:

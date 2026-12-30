@@ -44,6 +44,19 @@ def test_new_bank_without_history_syncs_right_away(conn):
     assert conn.execute("SELECT count(*) FROM balance_history").fetchone()[0] == 1
 
 
+def test_checking_and_savings_show_the_available_balance(conn):
+    fake = FakePlaid(accounts=[
+        plaid_account("acc-checking", "Checking", "1111", "depository", "checking", current=1000, available=900),
+        plaid_account("acc-savings", "Savings", "2222", "depository", "savings", current=500),  # its bank gives no available balance
+        plaid_account("acc-card", "Card", "3333", current=100, available=4900),  # the credit left, not what's owed
+    ])
+    link(conn, fake)
+    sync.sync_item(conn, fake, "item-1")
+    shown = {"Checking": 900, "Savings": 500, "Card": 100}
+    assert dict(conn.execute("SELECT name, balance FROM accounts").fetchall()) == shown
+    assert dict(conn.execute("SELECT a.name, h.balance FROM balance_history h JOIN accounts a ON a.id = h.account_id").fetchall()) == shown
+
+
 def test_posted_transaction_replaces_pending_and_keeps_edits(conn):
     fake = FakePlaid(pages={
         None: page([plaid_txn("p1", 12.0, "2026-10-08", "BLUE BOTTLE", pending=True)], "c1"),

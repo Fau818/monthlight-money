@@ -72,14 +72,18 @@ def make_client(settings: Settings) -> PlaidClient | None:
 
 def _account_fields(a: dict) -> dict:
     balances = a.get("balances") or {}
+    current, available = balances.get("current"), balances.get("available")
+    type_ = a.get("type") if a.get("type") in ACCOUNT_TYPES else "other"
     return {
         "name": a.get("name") or a.get("official_name") or "Account",
-        "type": a.get("type") if a.get("type") in ACCOUNT_TYPES else "other",
+        "type": type_,
         "subtype": a.get("subtype"),
         "mask": a.get("mask"),
         "currency": balances.get("iso_currency_code") or balances.get("unofficial_currency_code") or "USD",
-        "balance": balances.get("current"),
-        "available": balances.get("available"),
+        # NOTE: In checking and savings, some banks' `current` is days behind the transactions, and `available` isn't.
+        # \     A card's `available` is the credit left on it.
+        "balance": available if type_ == "depository" and available is not None else current,
+        "available": available,
         "credit_limit": balances.get("limit"),
         "updated": utc_now(),
     }

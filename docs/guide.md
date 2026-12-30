@@ -148,6 +148,7 @@ On a transaction, type a tag to add it (an existing one or a new one), or press 
 
 ## Your bank connections
 
+- **Balances:** a checking or savings account shows its available balance, which counts pending transactions too. A card or a loan shows what you owe.
 - **Left out an account?** Use **Add or remove accounts** next to that bank on Accounts. It logs in to the same connection, so it doesn't use a new slot of Plaid's Trial plan.
 - **Once a year**, many banks ask you to approve access again. From two weeks before, the app shows a banner and a **Log in again** button. That doesn't use a new slot either.
 
